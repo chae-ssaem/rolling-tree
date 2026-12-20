@@ -1,0 +1,82 @@
+rules_version = '2';
+// 크리스마스 롤링 트리 보안 규칙
+// 관리자: teacher@example.com
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function isGoogle() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.email_verified == true; }
+    function metaPath() { return /databases/$(db)/documents/meta/app; }
+    function isOwner() { return isGoogle() && request.auth.token.email.lower() == 'teacher@example.com'; }
+    function isTeacher() { return isOwner() || (isGoogle() && exists(metaPath()) && request.auth.token.email.lower() in get(metaPath()).data.admins); }
+    function isStuEmail() { return signed() && request.auth.token.firebase.sign_in_provider == 'password'
+      && request.auth.token.email.matches('^[a-z0-9-]+_[a-z0-9-]+_v[0-9]+@students[.]example[.]com$'); }
+    function parts() { return request.auth.token.email.split('@')[0].split('_'); }
+    function myId() { return parts()[1]; }
+    function stuPath(se, sid) { return /databases/$(db)/documents/seasons/$(se)/students/$(sid); }
+    function me(se) { return get(stuPath(se, myId())).data; }
+    function active(se) { return isStuEmail() && parts()[0] == se && exists(stuPath(se, myId())) && me(se).authEmail == request.auth.token.email; }
+    function writeOpen(se) { return get(/databases/$(db)/documents/seasons/$(se)).data.writeOpen == true; }
+    function onlyKeys(ks) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(ks); }
+
+    match /meta/app {
+      allow get: if signed();
+      allow create: if isOwner() && request.resource.data.owner == request.auth.uid;
+      allow update: if isTeacher() && request.resource.data.owner == resource.data.owner
+        && (isOwner() || 'teacher@example.com' in request.resource.data.admins);
+      allow delete: if false;
+    }
+    match /codes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isTeacher();
+    }
+    match /seasons/{se} {
+      allow read: if isTeacher() || (isStuEmail() && parts()[0] == se);
+      allow write: if isTeacher();
+
+      match /classes/{cls} {
+        allow read: if isTeacher() || active(se);
+        allow write: if isTeacher();
+      }
+      match /students/{sid} {
+        allow read: if isTeacher() || (active(se) && resource.data.cls == me(se).cls);
+        allow create, delete: if isTeacher();
+        allow update: if isTeacher()
+          // 처음 들어올 때 내 번호를 내 것으로 정하기
+          || (isStuEmail() && parts()[0] == se && myId() == sid && resource.data.authEmail == null
+              && request.auth.token.email == se + '_' + sid + '_v' + string(resource.data.authVer) + '@students.example.com'
+              && onlyKeys(['authEmail']) && request.resource.data.authEmail == request.auth.token.email)
+          // 산타 옷 색
+          || (active(se) && myId() == sid && onlyKeys(['coat']) && request.resource.data.coat is int)
+          // 친구 트리에 내 오너먼트 달기·고치기·떼기
+          || (active(se) && writeOpen(se) && myId() != sid && resource.data.cls == me(se).cls
+              && onlyKeys(['orns'])
+              && request.resource.data.orns.diff(resource.data.orns).affectedKeys().hasOnly([myId()])
+              && (!(myId() in resource.data.orns) || resource.data.orns[myId()].get('h', false) == false)
+              && (!(myId() in request.resource.data.orns) || (
+                    request.resource.data.orns[myId()].keys().hasOnly(['t', 's', 'at'])
+                    && request.resource.data.orns[myId()].t is int && request.resource.data.orns[myId()].t >= 0 && request.resource.data.orns[myId()].t < 12
+                    && request.resource.data.orns[myId()].s is int && request.resource.data.orns[myId()].s >= 0 && request.resource.data.orns[myId()].s < 48)));
+      }
+      match /letters/{lid} {
+        function letterOk() {
+          let d = request.resource.data;
+          let m = me(se);
+          let to = get(stuPath(se, d.to)).data;
+          return d.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'cls', 't', 'text', 'hidden', 'createdAt', 'updatedAt'])
+            && d.from == myId() && d.to != d.from && lid == d.from + '__' + d.to
+            && d.fromName == m.name && d.toName == to.name && d.cls == m.cls && to.cls == m.cls
+            && d.text is string && d.text.size() > 0 && d.text.size() <= 200
+            && d.t is int && d.t >= 0 && d.t < 12 && d.hidden == false;
+        }
+        allow read: if isTeacher()
+          || (active(se) && ((resource.data.to == myId() && resource.data.hidden == false) || resource.data.from == myId()));
+        allow create: if active(se) && writeOpen(se) && letterOk();
+        allow update: if isTeacher()
+          || (active(se) && writeOpen(se) && resource.data.from == myId() && resource.data.hidden == false && letterOk()
+              && request.resource.data.createdAt == resource.data.createdAt);
+        allow delete: if isTeacher() || (active(se) && writeOpen(se) && resource.data.from == myId() && resource.data.hidden == false);
+      }
+    }
+  }
+}
