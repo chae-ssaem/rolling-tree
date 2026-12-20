@@ -1489,13 +1489,13 @@ function setupWizard(prefill=''){
       <div class="step"><img class="deco" src="${ORN_URL.bauble}" alt=""><div class="sn">${bauble(1)}파이어베이스 프로젝트 만들기</div>
         <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>에서 '프로젝트 만들기'를 눌러요. 구글 애널리틱스는 꺼도 돼요.</div>
       <div class="step"><img class="deco" src="${ORN_URL.bell}" alt=""><div class="sn">${bauble(2)}로그인 방법 켜기</div>
-        왼쪽 메뉴 '빌드 → Authentication → 시작하기'를 눌러요. '로그인 방법'에서 <b>Google</b>과 <b>이메일/비밀번호</b>를 켜요.<br>
+        왼쪽 메뉴 '보안 → Authentication → 시작하기'를 눌러요. '로그인 방법'에서 <b>Google</b>과 <b>이메일/비밀번호</b>를 켜요.<br>
         같은 화면의 '설정 → 승인된 도메인'에 <code>${esc(host)}</code>를 추가해요.</div>
       <div class="step"><img class="deco" src="${ORN_URL.gift}" alt=""><div class="sn">${bauble(3)}데이터베이스 두 개 만들기</div>
-        '빌드 → Firestore Database → 데이터베이스 만들기'를 눌러요. 위치는 <b>asia-northeast3 (서울)</b>, 모드는 <b>프로덕션 모드</b>로 골라요.<br>
-        '빌드 → Realtime Database → 데이터베이스 만들기'도 눌러요. 위치는 가까운 곳(싱가포르), 모드는 <b>잠금 모드</b>로 골라요. 친구 산타가 실시간으로 걸어 다니는 데 쓰여요.</div>
+        '데이터베이스 및 스토리지 → Firestore Database → 데이터베이스 만들기'를 눌러요. 위치는 <b>asia-northeast3 (서울)</b>, 모드는 <b>프로덕션 모드</b>로 골라요.<br>
+        '데이터베이스 및 스토리지 → Realtime Database → 데이터베이스 만들기'도 눌러요. 위치는 가까운 곳(싱가포르), 모드는 <b>잠금 모드</b>로 골라요. 친구 산타가 실시간으로 걸어 다니는 데 쓰여요.</div>
       <div class="step"><img class="deco" src="${ORN_URL.stocking}" alt=""><div class="sn">${bauble(4)}웹 앱 등록하고 설정값 붙여넣기</div>
-        톱니바퀴 → '프로젝트 설정 → 내 앱'에서 웹 앱(<code>&lt;/&gt;</code>)을 추가해요. 화면에 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.
+        톱니바퀴 → '설정 → 일반' 탭 아래쪽 '내 앱'에서 웹 앱(<code>&lt;/&gt;</code>)을 추가해요. 화면에 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.
         <textarea class="field" id="cfgTxt" rows="8" style="margin-top:.6rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem" placeholder="const firebaseConfig = { apiKey: ... };">${esc(prefill)}</textarea>
         <div style="margin-top:.6rem">Realtime Database 주소(설정값에 databaseURL이 없을 때만 넣어요)</div>
         <input class="field" id="dbUrl" placeholder="https://프로젝트이름-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -1539,7 +1539,7 @@ function rulesStep(email){
         'Realtime Database → 규칙' 탭에서도 원래 내용을 지우고, 아래 내용을 붙여 넣은 뒤 '게시'를 눌러요.
         <pre class="rules" id="rtR"></pre><button class="btn small" id="cpR">복사하기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.heart}" alt=""><div class="sn">${bauble(7)}학교와 시즌 이름</div>
-        <div class="row2"><input class="field" id="sName" placeholder="학교 이름 (예: 동수영중학교)" style="flex:1;min-width:12rem"><input class="field" id="seName" value="${y} 겨울" style="width:10rem"></div>
+        <div class="row2"><input class="field" id="sName" placeholder="학교 이름 (예: OO중학교)" style="flex:1;min-width:12rem"><input class="field" id="seName" value="${y} 겨울" style="width:10rem"></div>
         <p class="help" style="margin-top:.4rem">시즌은 해마다 새로 시작해요. 지난 시즌의 트리와 편지도 그대로 남아요.</p>
         <div class="err" id="mErr" style="text-align:left"></div><button class="btn mint" id="mOk">준비 끝</button></div>
     </div></div>`,true);
@@ -1711,7 +1711,7 @@ let qrLib=null;
 function loadQR(){if(qrLib)return qrLib;qrLib=new Promise(res=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=()=>res(window.qrcode);s.onerror=()=>res(null);document.head.appendChild(s);});return qrLib;}
 async function showBoard(c){
   const url=studentLink(cfgStr(),c.code);const b=$('#bigcode');
-  b.innerHTML=`<div class="cls">${esc(c.name)} 눈꽃 마을</div><div class="qr" id="qrBox">QR을 만드는 중이에요.</div><div class="psub">태블릿이나 크롬북 카메라로 찍거나, 선생님이 보내 준 링크로 들어와요.</div><button class="btn" id="bcx">닫기</button>`;
+  b.innerHTML=`<div class="cls">${esc(c.name)} 눈꽃 마을</div><div class="qr" id="qrBox">QR을 만드는 중이에요.</div><div class="psub">카메라로 찍거나, 선생님이 보내 준 링크로 들어와요.</div><button class="btn" id="bcx">닫기</button>`;
   b.classList.add('on');$('#bcx').onclick=()=>b.classList.remove('on');
   const q=await loadQR();if(!q){$('#qrBox').textContent='QR을 만들지 못했어요. 학생 링크를 복사해서 보내 주세요.';return;}
   const qr=q(0,'M');qr.addData(url);qr.make();$('#qrBox').innerHTML=`<img src="${qr.createDataURL(8,2)}" alt="학생 링크 QR">`;
