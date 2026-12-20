@@ -1495,7 +1495,7 @@ function setupWizard(prefill=''){
         '데이터베이스 및 스토리지 → Firestore Database → 데이터베이스 만들기'를 눌러요. 위치는 <b>asia-northeast3 (서울)</b>, 모드는 <b>프로덕션 모드</b>로 골라요.<br>
         '데이터베이스 및 스토리지 → Realtime Database → 데이터베이스 만들기'도 눌러요. 위치는 가까운 곳(싱가포르), 모드는 <b>잠금 모드</b>로 골라요. 친구 산타가 실시간으로 걸어 다니는 데 쓰여요.</div>
       <div class="step"><img class="deco" src="${ORN_URL.stocking}" alt=""><div class="sn">${bauble(4)}웹 앱 등록하고 설정값 붙여넣기</div>
-        톱니바퀴 → '설정 → 일반' 탭 아래쪽 '내 앱'에서 웹 앱(<code>&lt;/&gt;</code>)을 추가해요. 화면에 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.
+        '설정 → 일반' 탭 아래쪽 '내 앱'에서 웹 앱(<code>&lt;/&gt;</code>)을 추가해요. 화면에 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.
         <textarea class="field" id="cfgTxt" rows="8" style="margin-top:.6rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem" placeholder="const firebaseConfig = { apiKey: ... };">${esc(prefill)}</textarea>
         <div style="margin-top:.6rem">Realtime Database 주소(설정값에 databaseURL이 없을 때만 넣어요)</div>
         <input class="field" id="dbUrl" placeholder="https://프로젝트이름-default-rtdb.asia-southeast1.firebasedatabase.app">
