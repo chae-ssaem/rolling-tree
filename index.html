@@ -604,8 +604,7 @@ function doneTex(){
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
   g.fillStyle='rgba(0,0,0,.22)';rr(10,16,236,74,37);g.fill();
   g.fillStyle='#fff';rr(8,8,240,76,38);g.fill();g.fillStyle='#5cb07a';rr(14,14,228,64,32);g.fill();
-  g.strokeStyle='#fff';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(44,47);g.lineTo(58,61);g.lineTo(82,33);g.stroke();
-  g.fillStyle='#fff';g.font='38px KOTRAHOPE, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('편지 썼어요',96,48);
+  g.fillStyle='#fff';g.font='42px KOTRAHOPE, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('편지 썼어요',128,49);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function labelTex(text,mine){
