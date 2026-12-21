@@ -846,7 +846,7 @@ function makeTree(stu,x,z,mine,side){
   const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.5,7.5),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.y=.06;g.add(pool);
   const hb=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,TOP+.6,8),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=(TOP+.6)/2;g.add(hb);
   const sign=makeSign(mine?`${stu.name}의 트리`:stu.name,g,2.15*side,2.35,-.38*side,1.5);
-  const badge=new THREE.Sprite(DONE_M);badge.scale.set(1.25,.47,1);badge.position.set(0,2.15,0);badge.visible=false;sign.add(badge);
+  const badge=new THREE.Sprite(DONE_M);badge.scale.set(.95,.36,1);badge.position.set(0,2.05,0);badge.visible=false;sign.add(badge);
   if(mine)g.scale.setScalar(1.12);
   W.root.add(g);
   const tree={sid:stu.id,name:stu.name,group:g,bulbs,base,star,mine,orns:new Map(),phase:Math.random()*6,badge,num:stu.num};
@@ -1085,7 +1085,7 @@ function loop(){
   if(W.kid){W.kid.g.position.copy(kidPos);W.kid.g.rotation.y=kidYaw;animKid(W.kid,walking,t,true);sendPresence(now);}
   updateRemotes(dt,t);
   mapT+=dt;if(mapT>.2&&$('#mapM').classList.contains('on')){mapT=0;drawMap($('#bigMap'));}
-  for(const tr of W.trees)if(tr.badge.visible){const d=camera.position.distanceTo(tr.group.position);const s=Math.min(3.6,Math.max(1,d/14));tr.badge.scale.set(1.25*s,.47*s,1);tr.badge.position.y=2.15+(s-1)*.35+Math.sin(t*2+tr.phase)*.06;}
+  for(const tr of W.trees)if(tr.badge.visible){const d=camera.position.distanceTo(tr.group.position);const s=Math.min(2.2,Math.max(1,d/22));tr.badge.scale.set(.95*s,.36*s,1);tr.badge.position.y=2.05+(s-1)*.25+Math.sin(t*2+tr.phase)*.06;}
   controls.update();snow.position.set(controls.target.x,0,controls.target.z);
   if(marker.visible){markerT+=dt;const k=markerT/.9;marker.scale.setScalar(.6+k*1.4);marker.material.opacity=Math.max(0,1-k);if(k>=1)marker.visible=false;}
   for(let i=steps.length-1;i>=0;i--){const s=steps[i];s.life-=dt;s.m.material.opacity=Math.min(.55,s.life/7*.55);if(s.life<=0){scene.remove(s.m);steps.splice(i,1);}}
