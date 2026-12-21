@@ -312,6 +312,23 @@ pre.rules{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;bac
 .page.xmas .card.blob::before{content:'';position:absolute;left:1.4rem;right:1.4rem;top:-.55rem;height:1.1rem;border-radius:1rem;
   background:repeating-linear-gradient(90deg,#e9605c 0 14px,#fff 14px 28px);box-shadow:0 .15rem 0 rgba(0,0,0,.12)}
 
+/* 그림 설명서 */
+.gbtn{margin-top:.55rem;background:#fff;box-shadow:0 .25rem 0 #e6d3a8;color:#6b4a26}
+.gbtn svg{flex:none}
+.gv{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:2vh 2vw;background:rgba(20,26,56,.55)}
+.gv.on{display:flex}
+.gvc{width:min(1100px,96vw);max-height:96vh;overflow:auto;background:#fff6e3;border:.25rem solid #fff;padding:1rem 1.2rem 1.1rem;box-shadow:0 .5rem 0 #e6d3a8,0 1.2rem 2.4rem rgba(0,0,0,.35)}
+.gvh{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem}
+.gvt{display:flex;align-items:center;gap:.5rem;font-family:KOTRAHOPE;font-size:1.45rem;color:#6b4a26}
+.gvi{display:block;border-radius:.8rem;overflow:hidden;border:.2rem solid #fff;box-shadow:0 .3rem .8rem rgba(107,74,38,.18);background:#eee;cursor:zoom-in}
+.gvi img{display:block;width:100%;aspect-ratio:1280/580;object-fit:contain;background:#fff}
+.gverr{padding:3rem 1rem;text-align:center;color:#a0522d;background:#fff;border-radius:.8rem}
+.gvcap{margin:.8rem .2rem .2rem;font-family:KOTRAHOPE;font-size:1.3rem;line-height:1.5;color:#6b4a26;word-break:keep-all}
+.gvcap b{display:inline-grid;place-items:center;min-width:1.7rem;height:1.7rem;margin-right:.35rem;border-radius:50%;background:#ff3b30;color:#fff;font-weight:normal;font-size:1rem;vertical-align:.1rem}
+.gvnav{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem}
+.gvnav .btn[disabled]{opacity:.4;cursor:default}
+.gvd{display:flex;gap:.35rem}.gvd i{width:.6rem;height:.6rem;border-radius:50%;background:#e6d3a8}.gvd i.on{background:#ff8a7a;transform:scale(1.25)}
+
 </style>
 </head>
 <body>
@@ -1487,15 +1504,15 @@ function setupWizard(prefill=''){
     <div class="help">학생들의 편지와 명단은 선생님 파이어베이스에만 저장돼요. 다른 선생님과 섞이지 않아요.</div>
     <div class="steps">
       <div class="step"><img class="deco" src="${ORN_URL.bauble}" alt=""><div class="sn">${bauble(1)}파이어베이스 프로젝트 만들기</div>
-        <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>에서 '프로젝트 만들기'를 눌러요. 구글 애널리틱스는 꺼도 돼요.</div>
+        <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>에서 '새 Firebase 프로젝트 만들기'를 눌러요. 이름을 넣고, Gemini 설정은 그대로 두고, 구글 애널리틱스는 끈 뒤 '프로젝트 만들기'를 눌러요.<br><button class="btn small gbtn" data-g="1"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.bell}" alt=""><div class="sn">${bauble(2)}로그인 방법 켜기</div>
-        왼쪽 메뉴 '보안 → Authentication → 시작하기'를 눌러요. '로그인 방법'에서 <b>Google</b>과 <b>이메일/비밀번호</b>를 켜요.<br>
-        같은 화면의 '설정 → 승인된 도메인'에 <code>${esc(host)}</code>를 추가해요.</div>
+        왼쪽 메뉴 '보안 → Authentication → 시작하기'를 눌러요. '로그인 방법'에서 <b>Google</b>을 켜고 지원 이메일을 고른 뒤 저장해요. '새 제공업체 추가'를 눌러 <b>이메일/비밀번호</b>도 켜요.<br>
+        같은 화면의 '설정' 탭 → '승인된 도메인' → '도메인 추가'에 <code>${esc(host)}</code>를 넣어요.<br><button class="btn small gbtn" data-g="2"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.gift}" alt=""><div class="sn">${bauble(3)}데이터베이스 두 개 만들기</div>
-        '데이터베이스 및 스토리지 → Firestore Database → 데이터베이스 만들기'를 눌러요. 위치는 <b>asia-northeast3 (서울)</b>, 모드는 <b>프로덕션 모드</b>로 골라요.<br>
-        '데이터베이스 및 스토리지 → Realtime Database → 데이터베이스 만들기'도 눌러요. 위치는 가까운 곳(싱가포르), 모드는 <b>잠금 모드</b>로 골라요. 친구 산타가 실시간으로 걸어 다니는 데 쓰여요.</div>
+        '데이터베이스 및 스토리지 → Firestore → 데이터베이스 만들기'를 눌러요. <b>Standard 버전</b>, 위치는 <b>asia-northeast3 (Seoul)</b>, 모드는 <b>프로덕션 모드</b>로 고르고, 백업은 체크하지 않고 '만들기'를 눌러요.<br>
+        '데이터베이스 및 스토리지 → Realtime Database → 데이터베이스 만들기'도 눌러요. 위치는 <b>싱가포르</b>, 모드는 <b>잠금 모드</b>로 골라요. 친구 산타가 실시간으로 걸어 다니는 데 쓰여요.<br><button class="btn small gbtn" data-g="3"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.stocking}" alt=""><div class="sn">${bauble(4)}웹 앱 등록하고 설정값 붙여넣기</div>
-        '설정 → 일반' 탭 아래쪽 '내 앱'에서 웹 앱(<code>&lt;/&gt;</code>)을 추가해요. 화면에 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.
+        왼쪽 '설정 → 일반' 탭 아래쪽 '내 앱'에서 웹 아이콘(<code>&lt;/&gt;</code>)을 눌러요. 앱 닉네임을 넣고(호스팅은 체크하지 않아요) '앱 등록'을 누르면 나오는 <code>firebaseConfig</code> 부분을 통째로 복사해서 아래에 붙여 넣어요.<br><button class="btn small gbtn" data-g="4"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button>
         <textarea class="field" id="cfgTxt" rows="8" style="margin-top:.6rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem" placeholder="const firebaseConfig = { apiKey: ... };">${esc(prefill)}</textarea>
         <div style="margin-top:.6rem">Realtime Database 주소(설정값에 databaseURL이 없을 때만 넣어요)</div>
         <input class="field" id="dbUrl" placeholder="https://프로젝트이름-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -1533,11 +1550,11 @@ function rulesStep(email){
   page(`${heroTree()}<div class="ptitle"><span class="sp">✦</span> 거의 다 됐어요! <span class="sp">✦</span></div><div class="psub">보안 규칙을 붙여 넣으면 끝나요.</div>
     <div class="card blob"><div class="steps">
       <div class="step"><img class="deco" src="${ORN_URL.candy}" alt=""><div class="sn">${bauble(5)}Firestore 보안 규칙</div>
-        파이어베이스 'Firestore Database → 규칙' 탭에서 원래 있던 내용을 모두 지우고, 아래 내용을 붙여 넣은 뒤 '게시'를 눌러요. 선생님 이메일(${esc(email)})이 들어 있어요.
-        <pre class="rules" id="fsR"></pre><button class="btn small" id="cpF">복사하기</button></div>
+        파이어베이스 'Firestore → 규칙' 탭에서 원래 있던 내용을 모두 지우고, 아래 내용을 붙여 넣은 뒤 '게시'를 눌러요. 선생님 이메일(${esc(email)})이 들어 있어요.
+        <pre class="rules" id="fsR"></pre><button class="btn small" id="cpF">복사하기</button> <button class="btn small gbtn" data-g="5"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.holly}" alt=""><div class="sn">${bauble(6)}Realtime Database 보안 규칙</div>
         'Realtime Database → 규칙' 탭에서도 원래 내용을 지우고, 아래 내용을 붙여 넣은 뒤 '게시'를 눌러요.
-        <pre class="rules" id="rtR"></pre><button class="btn small" id="cpR">복사하기</button></div>
+        <pre class="rules" id="rtR"></pre><button class="btn small" id="cpR">복사하기</button> <button class="btn small gbtn" data-g="6"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff" stroke="#6b4a26" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#f2c14e"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#5cb07a" stroke-width="2" stroke-linejoin="round"/></svg>그림으로 보기</button></div>
       <div class="step"><img class="deco" src="${ORN_URL.heart}" alt=""><div class="sn">${bauble(7)}학교와 시즌 이름</div>
         <div class="row2"><input class="field" id="sName" placeholder="학교 이름 (예: OO중학교)" style="flex:1;min-width:12rem"><input class="field" id="seName" value="${y} 겨울" style="width:10rem"></div>
         <p class="help" style="margin-top:.4rem">시즌은 해마다 새로 시작해요. 지난 시즌의 트리와 편지도 그대로 남아요.</p>
@@ -1738,6 +1755,32 @@ function spectate(c){
   $('#specOut').onclick=()=>{specSubs.forEach(u=>u());specSubs=[];for(const r of W.remotes.values())scene.remove(r.k.g);W.remotes.clear();
     document.body.classList.remove('game');['#dock','#actions','#exitBtn','#hint','#nameTag','#count'].forEach(s=>$(s).hidden=false);$('#specBar').hidden=true;G.role=null;renderConsole();};
 }
+
+/* 그림 설명서 */
+const GUIDE={
+ 1:['파이어베이스 프로젝트 만들기',[[1,"콘솔 첫 화면에서 '새 Firebase 프로젝트 만들기'를 눌러요."],[2,"① 프로젝트 이름을 넣고 ② '계속'을 눌러요."],[3,"Gemini 설정은 그대로 두고 아래 '계속'을 눌러요."],[4,"① 구글 애널리틱스는 끄고 아래 '프로젝트 만들기'를 눌러요."]]],
+ 2:['로그인 방법 켜기',[[5,"① 왼쪽 '보안'에 마우스를 올리고 ② 'Authentication'을 눌러요."],[6,"'시작하기'를 눌러요."],[7,"로그인 방법에서 먼저 'Google'을 눌러요."],[8,"① '사용 설정'을 켜고 ② 지원 이메일에서 내 이메일을 고른 뒤 아래 '저장'을 눌러요."],[9,"Google이 켜졌어요. 이번에는 '새 제공업체 추가'를 눌러요."],[10,"'이메일/비밀번호'를 골라요."],[11,"① 첫 번째 '사용 설정'만 켜고 ② '저장'을 눌러요."],[29,"위쪽 '설정' 탭에서 ① '승인된 도메인'을 누르고 ② '도메인 추가'에 {host}를 넣어요."]]],
+ 3:['데이터베이스 두 개 만들기',[[12,"① 왼쪽 '데이터베이스 및 스토리지'에 마우스를 올리고 ② 'Firestore'를 눌러요."],[13,"'데이터베이스 만들기'를 눌러요."],[14,"① 'Standard 버전' 그대로 두고 ② '다음'을 눌러요."],[15,"① 위치에서 'asia-northeast3 (Seoul)'을 고르고 ② '다음'을 눌러요."],[16,"① '프로덕션 모드에서 시작'을 고르고 ② '다음'을 눌러요."],[17,"백업은 체크하지 않고 '만들기'를 눌러요."],[18,"① 다시 '데이터베이스 및 스토리지'에서 ② 'Realtime Database'를 눌러요."],[19,"'데이터베이스 만들기'를 눌러요."],[20,"① 위치는 '싱가포르'를 고르고 ② '다음'을 눌러요."],[21,"① '잠금 모드로 시작'을 고르고 ② '사용 설정'을 눌러요."]]],
+ 4:['웹 앱 등록하고 설정값 붙여넣기',[[22,"① 왼쪽 '설정'에서 '일반' 탭으로 가서 ② 아래쪽 '내 앱'의 웹 아이콘(</>)을 눌러요."],[23,"① 앱 닉네임을 넣고(호스팅은 체크하지 않아요) ② '앱 등록'을 눌러요."],[24,"'const firebaseConfig = {' 부터 '};' 까지 복사해서 이 화면 아래 칸에 붙여 넣어요."],[28,"설정값에 databaseURL이 없으면 Realtime Database '데이터' 탭 위쪽의 이 주소를 복사해서 넣어요."]]],
+ 5:['Firestore 보안 규칙',[[25,"① '규칙' 탭에서 ② 원래 있던 내용을 모두 지워요."],[26,"복사한 규칙을 붙여 넣고 '게시'를 눌러요."]]],
+ 6:['Realtime Database 보안 규칙',[[27,"① '규칙' 탭에서 원래 내용을 지우고 복사한 규칙을 붙여 넣은 뒤 ② '게시'를 눌러요."]]]
+};
+function openGuide(n,i=0){
+  const g=GUIDE[n];if(!g)return;let el=document.getElementById('gv');
+  if(!el){el=document.createElement('div');el.id='gv';el.className='gv';document.body.appendChild(el);
+    el.addEventListener('click',e=>{if(e.target===el)closeGuide();});
+    document.addEventListener('keydown',e=>{if(!el.classList.contains('on'))return;if(e.key==='Escape')closeGuide();if(e.key==='ArrowRight')el.querySelector('.gvn')?.click();if(e.key==='ArrowLeft')el.querySelector('.gvp')?.click();});}
+  const list=g[1];i=Math.max(0,Math.min(i,list.length-1));const img=list[i][0],cap=list[i][1].replace('{host}',location.host||'이 사이트 주소');const src=`guide/${String(img).padStart(2,'0')}.webp`;
+  el.innerHTML=`<div class="gvc blob"><div class="gvh"><span class="gvt">${bauble(n)}${esc(g[0])}</span><button class="btn small gvx">닫기</button></div>
+    <a class="gvi" href="${src}" target="_blank" rel="noopener" title="크게 보기"><img src="${src}" alt="${esc(cap)}" onerror="this.parentNode.outerHTML='<div class=&quot;gverr&quot;>그림을 불러오지 못했어요. 깃허브에 guide 폴더를 함께 올렸는지 확인해 주세요.</div>'"></a>
+    <div class="gvcap"><b>${i+1}</b> ${esc(cap)}</div>
+    <div class="gvnav"><button class="btn small gvp" ${i?'':'disabled'}>이전</button><span class="gvd">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span><button class="btn small mint gvn">${i<list.length-1?'다음':'다 했어요'}</button></div></div>`;
+  el.classList.add('on');
+  el.querySelector('.gvx').onclick=closeGuide;el.querySelector('.gvp').onclick=()=>openGuide(n,i-1);
+  el.querySelector('.gvn').onclick=()=>i<list.length-1?openGuide(n,i+1):closeGuide();
+}
+function closeGuide(){document.getElementById('gv')?.classList.remove('on');}
+document.addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(b){e.preventDefault();openGuide(+b.dataset.g);}});
 
 /* ================= 시작 ================= */
 let backend=null;
