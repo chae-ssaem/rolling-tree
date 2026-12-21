@@ -1647,7 +1647,7 @@ function classesHTML(){
         <button class="btn small sub" data-detail="${c.id}">명단 관리</button><button class="btn small sub" data-spec="${c.id}">숲 구경</button><button class="btn small sub" data-pdf="${c.id}">반 전체 PDF</button></div></div>`;}).join('')}
     <div class="ccard blob"><div class="nm" style="font-family:KOTRAHOPE;font-size:1.3rem">새 학급 만들기</div>
       <input class="field" id="ncName" placeholder="학급 이름 (예: 1학년 3반)" style="margin-top:.6rem">
-      <textarea class="field" id="ncRoster" rows="6" style="margin-top:.5rem" placeholder="번호와 이름을 넣어요.&#10;1 김민준&#10;2 김서연&#10;나이스 출석부 명단을 복사해 붙여 넣어도 돼요."></textarea><div class="help" id="ncCount" style="margin-top:.3rem"></div>
+      <textarea class="field" id="ncRoster" rows="6" style="margin-top:.5rem" placeholder="번호와 이름을 넣어요.&#10;1 김민준&#10;2 김서연&#10;(나이스 출석부 명단을 복사해 붙여 넣어도 돼요.)"></textarea><div class="help" id="ncCount" style="margin-top:.3rem"></div>
       <div class="err" id="ncErr" style="text-align:left"></div><button class="btn mint" id="ncOk">만들기</button></div></div>
     ${T.classes.length?'':'<p class="help" style="color:#cfd7f2;margin-top:1rem">학급을 만들면 학생 링크가 생겨요. 링크를 학생들에게 나눠 주면 돼요.</p>'}`;
 }
