@@ -810,7 +810,8 @@ function buildWorld(list,meId,seedStr){
   // 가운데 광장: 썰매·순록·눈사람·가로등
   const put=(o,x,z,ry)=>{o.position.set(x,gh(x,z),z);o.rotation.y=ry;W.root.add(o);return o;};
   W.deer1=put(makeReindeer(),2.6,3.2,-2.2);W.deer2=put(makeReindeer(),-2.4,-2.6,.3);
-  put(makeSleigh(),-5.2,-3.4,.3);put(makeSnowman(),3.8,-2.4,-.6);
+  W.sleigh=put(makeSleigh(),-5.2,-3.4,.3);put(makeSnowman(),3.8,-2.4,-.6);
+  {const hb=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.4,2.2),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=1;W.sleigh.add(hb);W.sleighHB=hb;}
   {const g=new THREE.Group();const iron=mat(0x2b2f3a,{metalness:.5,roughness:.4});mesh(new THREE.CylinderGeometry(.07,.1,3.2,8),iron,0,1.6,0,g);mesh(new THREE.BoxGeometry(.42,.5,.42),iron,0,3.35,0,g);
     mesh(new THREE.SphereGeometry(.17,12,10),new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd28a).multiplyScalar(3),toneMapped:false}),0,3.32,0,g);mesh(new THREE.ConeGeometry(.36,.3,4),snowM,0,3.75,0,g).rotation.y=Math.PI/4;
     put(g,-1.2,4.2,0);const pl=new THREE.PointLight(0xffc57a,18,9,2);pl.position.set(-1.2,3.1,4.2);W.root.add(pl);}
@@ -999,13 +1000,13 @@ $('#pkOk').onclick=async()=>{
   picking=false;$('#picker').classList.remove('on');kidYaw=pickBack;
   flyTo(...followView(Math.atan2(camera.position.x-kidPos.x,camera.position.z-kidPos.z)),1.2);burst(kidPos.clone().add(V(0,1.4,0)));
   if(G.me&&pickColor!==G.me.coat){G.me.coat=pickColor;try{await backend.setCoat(G.se,G.meId,pickColor);}catch(e){toast(fbErr(e));}lastBeat=0;}
-  if(pickFirst)setTimeout(()=>say('멋져요! 친구 산타들도 눈꽃 마을을 돌아다니고 있어요. 친구 트리 앞에 가서 오너먼트를 달아 줘요.'),1300);
+  if(pickFirst)setTimeout(()=>say('멋져요! 친구 산타들도 눈꽃 마을을 돌아다니고 있어요. 친구 트리 앞에 가서 오너먼트를 달아 줘요. 광장의 썰매를 누르면 썰매 택시도 탈 수 있어요.'),1300);
 };
 
 /* ---------- 움직임 ---------- */
 const keys={};const KEYMAP={arrowup:'f',w:'f',arrowdown:'b',s:'b',arrowleft:'l',a:'l',arrowright:'r',d:'r'};
 const modalOpen=()=>$('#modal.on,#writeM.on,#sentM.on,#printView.on,#dlg.on,#mapM.on');
-const following=()=>G.role==='student'&&!fly&&view!=='forest'&&!picking&&W.kid;
+const following=()=>G.role==='student'&&!fly&&!taxi&&view!=='forest'&&!picking&&W.kid;
 function clampWorld(p){const r=Math.hypot(p.x,p.z),max=WR+8;if(r>max){p.x*=max/r;p.z*=max/r;}}
 function walkTo(x,z,tree=null,write=false){const p={x,z};clampWorld(p);goal={x:p.x,z:p.z,tree,write};$('#hint').classList.add('off');marker.position.set(p.x,gh(p.x,p.z)+.06,p.z);marker.visible=!tree;markerT=0;}
 function moveKid(dt){
@@ -1031,7 +1032,8 @@ function syncNear(){if(view==='forest')return;const tr=nearestTree();
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let downAt=null,hoverOrn=null;
 function pick(e,withGround){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
   const o=ray.intersectObjects(ornSprites,false)[0],h=ray.intersectObjects(hitboxes,false)[0];
-  const rh=ray.intersectObjects([...W.remotes.values()].map(r=>r.hb),false)[0];const g=withGround&&W.ground?ray.intersectObject(W.ground,false)[0]:null;return {o,h,rh,g};}
+  const rh=ray.intersectObjects([...W.remotes.values()].map(r=>r.hb),false)[0];const g=withGround&&W.ground?ray.intersectObject(W.ground,false)[0]:null;
+  const sl=W.sleighHB?ray.intersectObject(W.sleighHB,false)[0]:null;return {o,h,rh,g,sl};}
 function goTree(tree){
   if(G.role!=='student'){flyTo(...treeView(tree));return;}
   const write=!tree.mine;
@@ -1052,16 +1054,18 @@ function bindInput(){
   addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
   canvas.addEventListener('pointerdown',e=>downAt=[e.clientX,e.clientY]);
   canvas.addEventListener('pointerup',e=>{
-    if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6||fly||picking)return;
+    if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6||fly||picking||taxi)return;
     $('#tip').style.display='none';
-    const {o,h,rh,g}=pick(e,true);
+    const {o,h,rh,g,sl}=pick(e,true);
+    if(sl&&G.role==='student'&&(!h||sl.distance<h.distance)&&(!o||sl.distance<o.distance)){openMap();return;}
     if(o&&(!h||o.distance<=h.distance+2.5)){const u=o.object.userData;if(view==='forest'&&h){goTree(h.object.userData.tree);return;}onOrnament(u);return;}
     if(rh&&(!h||rh.distance<h.distance)){const r=rh.object.userData.remote;say(`${r.name} 산타예요. 지금 같이 눈꽃 마을에 있어요.`);return;}
     if(h){goTree(h.object.userData.tree);return;}
     if(g&&G.role==='student'&&view!=='forest')walkTo(g.point.x,g.point.z);
   });
   canvas.addEventListener('pointermove',e=>{
-    if(e.buttons)return;const {o,h,rh}=pick(e,false);const tip=$('#tip');
+    if(e.buttons)return;const {o,h,rh,sl}=pick(e,false);const tip=$('#tip');
+    if(sl&&G.role==='student'&&(!h||sl.distance<h.distance)){canvas.style.cursor='pointer';tip.textContent='썰매 택시';tip.style.display='block';tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';return;}
     if(hoverOrn&&hoverOrn!==o?.object){hoverOrn.userData.hover=false;hoverOrn=null;}
     W.remotes.forEach(r=>r.hover=false);
     if(rh&&(!h||rh.distance<h.distance)){rh.object.userData.remote.hover=true;canvas.style.cursor='pointer';tip.style.display='none';return;}
@@ -1080,6 +1084,7 @@ function loop(){
   if(!document.body.classList.contains('game')||!W.root){clock.getDelta();return;}
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now=performance.now();
   if(fly){const k=Math.min(1,(now-fly.start)/fly.dur),e=ease(k);camera.position.lerpVectors(fly.p0,fly.p1,e);camera.position.y+=Math.sin(k*Math.PI)*.4;controls.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1){fly=null;controls.enabled=true;}}
+  if(taxi)stepTaxi(dt,now);
   const walking=moveKid(dt);
   if(walking){syncT+=dt;if(syncT>.2){syncT=0;if(!goal||!goal.tree)syncNear();}$('#tip').style.display='none';}
   if(W.kid){W.kid.g.position.copy(kidPos);W.kid.g.rotation.y=kidYaw;animKid(W.kid,walking,t,true);sendPresence(now);}
@@ -1145,14 +1150,44 @@ function drawMap(cv){
     g.lineWidth=7*u;g.strokeStyle='#fffdf6';g.lineJoin='round';g.strokeText(name,x,y+38*u);g.fillStyle=t.mine?'#d9434a':done?'#2f8f63':'#6b4a26';g.fillText(name,x,y+38*u);}
 
 }
-function openMap(){if(!W.root)return;$('#mapM').classList.add('on');drawMap($('#bigMap'));}
+function openMap(){if(!W.root||taxi)return;$('#mapM .ms').textContent=G.role==='student'?'트리를 누르면 썰매 택시가 그 트리 앞까지 데려다줘요.':'트리를 누르면 그 트리로 가요.';$('#mapM').classList.add('on');drawMap($('#bigMap'));}
 $('#mapClose').onclick=()=>$('#mapM').classList.remove('on');
 $('#mapM').addEventListener('click',e=>{if(e.target.id==='mapM')$('#mapM').classList.remove('on');});
 $('#bigMap').addEventListener('click',e=>{const cv=$('#bigMap'),rc=cv.getBoundingClientRect(),sx=(e.clientX-rc.left)*cv.width/rc.width,sy=(e.clientY-rc.top)*cv.height/rc.height;
   const m=mapGeo(cv),u=cv.width/1080;let best=null,bd=1e9;for(const t of W.trees){const p=t.group.position,[x,y]=m.to(p.x,p.z);const d=Math.hypot(x-sx,(y+5*u)-sy);if(d<bd){bd=d;best=t;}}
   if(!best||bd>62*u)return;$('#mapM').classList.remove('on');
   if(G.role!=='student'){flyTo(...treeView(best));return;}
-  if(best.mine)setView('me');else warpTo(best);});
+  rideTo(best);});
+
+/* ---------- 썰매 택시 ---------- */
+let taxi=null;
+function rideTo(tree){
+  if(!W.kid||taxi)return;
+  if(tree===current&&(view==='me'||view==='friend')){say('지금 이 트리 앞에 있어요.');return;}
+  const p=tree.group.position,f=frontOf(tree,p.x*.4,p.z*.4);
+  const S=V(kidPos.x,gh(kidPos.x,kidPos.z),kidPos.z),E=V(f.x,gh(f.x,f.z),f.z);const dist=Math.hypot(E.x-S.x,E.z-S.z);
+  const g=new THREE.Group();const sl=makeSleigh();g.add(sl);
+  [-.62,.62].forEach(z=>{const d=makeReindeer();d.position.set(3.1,0,z);d.scale.setScalar(.85);g.add(d);});
+  scene.add(g);goal=null;marker.visible=false;$('#mapM').classList.remove('on');
+  taxi={g,S,E,tree,start:performance.now(),dur:Math.min(6000,Math.max(3200,dist*110)),H:9+dist*.12,lastB:0};controls.enabled=false;fly=null;
+  view='walk';current=null;setTabs();renderUI();
+}
+function taxiAt(k){const t=taxi,mid=V((t.S.x+t.E.x)/2,0,(t.S.z+t.E.z)/2);const a=1-k;
+  const x=a*a*t.S.x+2*a*k*mid.x+k*k*t.E.x,z=a*a*t.S.z+2*a*k*mid.z+k*k*t.E.z;
+  const y=gh(x,z)+Math.sin(k*Math.PI)*t.H;return V(x,y,z);}
+function stepTaxi(dt,now){
+  const t=taxi,k=Math.min(1,(now-t.start)/t.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  const pos=taxiAt(e),nxt=taxiAt(Math.min(1,e+.02));let dx=nxt.x-pos.x,dz=nxt.z-pos.z;if(Math.hypot(dx,dz)<1e-4){dx=t.E.x-t.S.x;dz=t.E.z-t.S.z;}
+  const yaw=Math.atan2(dx,dz);t.g.position.copy(pos);t.g.rotation.y=yaw-Math.PI/2;t.g.rotation.z=Math.max(-.25,Math.min(.25,(nxt.y-pos.y)*1.5));
+  kidPos.set(pos.x,pos.y+.55,pos.z);kidYaw=yaw;
+  const dir=V(Math.sin(yaw),0,Math.cos(yaw)),side=V(dir.z,0,-dir.x);const want=pos.clone().addScaledVector(dir,-8.5).addScaledVector(side,3.8).add(V(0,3.6,0));const s=1-Math.exp(-dt*4);
+  camera.position.lerp(want,s);controls.target.lerp(pos.clone().addScaledVector(dir,1.6).add(V(0,1.2,0)),s);
+  if(now-t.lastB>220&&k>.05&&k<.95){t.lastB=now;burst(pos.clone().addScaledVector(dir,-1.4).add(V(0,.6,0)));}
+  if(k>=1){scene.remove(t.g);taxi=null;kidPos.copy(t.E);const p=t.tree.group.position;kidYaw=Math.atan2(p.x-kidPos.x,p.z-kidPos.z);
+    burst(kidPos.clone().add(V(0,1.2,0)));current=t.tree;view=t.tree.mine?'me':'friend';setTabs();renderUI();lastBeat=0;
+    flyTo(...followView(Math.atan2(kidPos.x-p.x,kidPos.z-p.z)),1.0);
+    setTimeout(()=>say(t.tree.mine?'내 트리에 도착했어요!':`${t.tree.name}의 트리에 도착했어요! 트리를 누르면 편지를 쓸 수 있어요.`),1100);}
+}
 
 /* ================= 파이어베이스 연결 =================
    선생님마다 자기 파이어베이스 프로젝트를 써요. 설정값은 링크(#c=...)에 담겨 와요. */
